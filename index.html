@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Série Algo 1</title>
+<meta name="claude:search" content="Application de calcul en français : inverse d'un nombre, TVA et TTC, HT, salaire de base, remise, conversion de secondes en heures:minutes:secondes et partie entière. Un menu à gauche liste les exercices, un formulaire et un résultat à droite. Ressemble à une calculatrice d'exercices d'algorithmique.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f2f4ef; --surface:#ffffff; --ink:#1d2a24; --muted:#5d6b64; --line:#d5dbd2;
+  --accent:#1f6f54; --accent-ink:#ffffff; --soft:#e2eee8; --err:#a63a2b;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#141a17;--surface:#1d2621;--ink:#e6ede8;--muted:#9aa89f;--line:#33423a;--accent:#5fc7a0;--accent-ink:#0f1a15;--soft:#243229;--err:#ef8a78}
+}
+:root[data-theme="dark"]{--bg:#141a17;--surface:#1d2621;--ink:#e6ede8;--muted:#9aa89f;--line:#33423a;--accent:#5fc7a0;--accent-ink:#0f1a15;--soft:#243229;--err:#ef8a78}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55}
+h1,h2,button,label{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif}
+.app{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+header{margin-bottom:20px}
+h1{font-size:2.5rem;margin:0;line-height:1.15}
+header p{margin:4px 0 0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+nav{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:6px;font-size:.95rem;cursor:pointer}
+nav button:hover{background:var(--soft)}
+nav button[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+main{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;min-height:300px}
+h2{margin:0 0 4px;font-size:1.4rem}
+.hint{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:500;margin-bottom:6px}
+input{width:100%;max-width:360px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go{margin-top:14px;display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 20px;font-size:1rem;font-weight:500;cursor:pointer}
+.result{margin-top:22px;padding:16px 18px;background:var(--soft);border-left:4px solid var(--accent);border-radius:4px}
+.result.error{border-left-color:var(--err);color:var(--err)}
+.result p{margin:2px 0}
+.result strong{font-size:1.15rem}
+.empty{color:var(--muted)}
+.layout[hidden],#choices[hidden],#home[hidden]{display:none}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choice{--c:var(--accent);display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:20px;cursor:pointer;font-size:1.2rem;font-weight:700;transition:transform .15s,box-shadow .15s}
+.choice:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.choice:active{transform:translateY(0)}
+.choice .ico{font-size:2.2rem;line-height:1;margin-bottom:6px}
+.choice small{font-family:"Source Serif 4",Georgia,serif;font-weight:400;color:var(--muted);font-size:.92rem;line-height:1.4}
+.badge{align-self:flex-start;background:var(--soft);color:var(--ink);border-radius:99px;padding:2px 12px;font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:.8rem;font-weight:500;margin-top:6px}
+#c2{--c:#c0792b}
+#c0{--c:#8a4f6d}
+#note{max-width:520px}
+.ghost{margin:14px 0 0 10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:9px 14px;font-size:.9rem;cursor:pointer}
+details{margin-top:12px;color:var(--muted)}
+summary{cursor:pointer;font-family:"Bricolage Grotesque",Arial,sans-serif}
+code{background:var(--soft);padding:2px 6px;border-radius:4px;color:var(--ink)}
+#hist h3{font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:1.05rem;margin:26px 0 6px}
+#hist ul{margin:0;padding-left:18px;color:var(--muted);font-size:.95rem}
+nav button.add{color:var(--accent);font-weight:700}
+nav button.add[aria-current="true"]{color:var(--accent-ink)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.layout:not([hidden]){animation:enter .3s ease}
+@media (max-width:800px){#choices{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.choice,.layout{transition:none;animation:none}}
+@media (max-width:700px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Menu principal</h1>
+    <p id="sub">Bienvenue. Choisissez une série pour commencer.</p>
+  </header>
+  <section id="home">
+    <div id="choices">
+      <button class="choice" id="c1"><span class="ico">🧮</span>1. Série Algo 1<small>Inverse, TVA, salaire, remise, temps, partie entière.</small><span class="badge" id="cnt">8 exercices</span></button>
+      <button class="choice" id="c2"><span class="ico">🧩</span>2. Série Algo bis<small>Une nouvelle série d'exercices.</small><span class="badge">Bientôt</span></button>
+      <button class="choice" id="c0"><span class="ico">🚪</span>0. Quitter<small>Fermer le programme.</small></button>
+    </div>
+    <div id="note" aria-live="polite"></div>
+  </section>
+  <div class="layout" hidden>
+    <nav id="menu" aria-label="Exercices"></nav>
+    <main id="main"><p class="empty">Choisissez un exercice dans le menu.</p></main>
+  </div>
+</div>
+<script>
+const TAUX=0.18, RETENUE=0.05, REMISE=0.05;
+const f2=n=>n.toFixed(2);
+const num=v=>v.trim()===""?NaN:Number(v.replace(",","."));
+const intOnly=v=>{const n=num(v);return Number.isInteger(n)?n:NaN};
+
+const EX=[
+ {t:"Inverse d'un nombre (décimal)",h:"Entrez un entier non nul.",f:[["n","Entier non nul"]],
+  run:([n])=>{n=intOnly(n);if(isNaN(n))return err("Saisissez un entier valide.");
+   if(n===0)return err("Division par zéro impossible.");
+   return ok([`Entier saisi : ${n}`,`<strong>Inverse de ${n} = ${(1/n).toFixed(2)}</strong>`])}},
+ {t:"Inverse d'un nombre (fraction)",h:"Entrez un entier non nul.",f:[["n","Entier non nul"]],
+  run:([n])=>{n=intOnly(n);if(isNaN(n))return err("Saisissez un entier valide.");
+   if(n===0)return err("Division par zéro impossible.");
+   return ok([`Entier saisi : ${n}`,`<strong>Inverse de ${n} = ${n>0?`1/${n}`:`-1/${-n}`}</strong>`])}},
+ {t:"Calcul TVA et TTC",h:"À partir du prix hors taxes.",f:[["ht","Prix HT"]],
+  run:([ht])=>{ht=num(ht);if(isNaN(ht))return err("Saisissez un prix valide.");
+   const tva=ht*TAUX;return ok([`Prix HT saisi : ${f2(ht)}`,`TVA = <strong>${f2(tva)}</strong>`,`TTC = <strong>${f2(ht+tva)}</strong>`])}},
+ {t:"Calcul HT et TVA",h:"À partir du prix toutes taxes comprises.",f:[["ttc","Prix TTC"]],
+  run:([ttc])=>{ttc=num(ttc);if(isNaN(ttc))return err("Saisissez un prix valide.");
+   const ht=ttc/(1+TAUX);return ok([`Prix TTC saisi : ${f2(ttc)}`,`HT = <strong>${f2(ht)}</strong>`,`TVA = <strong>${f2(ttc-ht)}</strong>`])}},
+ {t:"Calcul du salaire de base",h:"À partir du salaire net après retenue de 5 %.",f:[["net","Salaire net à percevoir"]],
+  run:([net])=>{net=num(net);if(isNaN(net))return err("Saisissez un salaire valide.");
+   return ok([`Salaire saisi : ${f2(net)}`,`Salaire de base = <strong>${f2(net/(1-RETENUE))}</strong>`])}},
+ {t:"Calcul TVA et HT après remise",h:"À partir du montant TTC payé après remise de 5 %.",f:[["ttc","Montant TTC"]],
+  run:([ttc])=>{ttc=num(ttc);if(isNaN(ttc))return err("Saisissez un montant valide.");
+   const htf=ttc/(1+TAUX),tva=ttc-htf,hti=htf/(1-REMISE);
+   return ok([`Prix TTC saisi : ${f2(ttc)}`,`Montant TVA = <strong>${f2(tva)}</strong>`,`Montant HT initial = <strong>${f2(hti)}</strong>`])}},
+ {t:"Secondes en h:min:s",h:"Entrez un nombre entier de secondes.",f:[["s","Secondes"]],
+  run:([s])=>{s=intOnly(s);if(isNaN(s)||s<0)return err("Saisissez un entier positif.");
+   const p=n=>String(n).padStart(2,"0"),h=Math.floor(s/3600),r=s%3600;
+   return ok([`Secondes saisies : ${s}`,`Le temps est : <strong>${p(h)}:${p(Math.floor(r/60))}:${p(r%60)}</strong>`])}},
+ {t:"Partie entière d'un nombre",h:"Entrez un nombre réel.",f:[["x","Nombre réel"]],
+  run:([x])=>{x=num(x);if(isNaN(x))return err("Saisissez un nombre valide.");
+   return ok([`Nombre saisi : ${f2(x)}`,`Partie avant la virgule = <strong>${Math.trunc(x)}</strong>`])}}
+];
+function ok(l){return{html:l.map(x=>`<p>${x}</p>`).join("")}}
+function err(m){return{html:`<p>${m}</p>`,error:true}}
+
+const menu=document.getElementById("menu"), main=document.getElementById("main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CUSTOM=[],HIST=[];
+["Inverse = 1 / n","Fraction : 1/n si n > 0, sinon -1/(-n)","TVA = HT × 0,18 ; TTC = HT + TVA","HT = TTC / (1 + 0,18) ; TVA = TTC − HT","Base = Net / (1 − 0,05)","HT final = TTC / 1,18 ; TVA = TTC − HT final ; HT initial = HT final / (1 − 0,05)","h = s ÷ 3600 ; m = (s mod 3600) ÷ 60 ; s = (s mod 3600) mod 60","Partie entière = x sans ses décimales (troncature)"].forEach((f,i)=>EX[i].form=f);
+
+
+
+function saveCustom(){try{localStorage.setItem("algo-custom",JSON.stringify(CUSTOM))}catch(e){}}
+function loadCustom(){try{JSON.parse(localStorage.getItem("algo-custom")||"[]").forEach(x=>{try{EX.push(makeEntry(x));CUSTOM.push(x)}catch(e){}})}catch(e){}}
+function renderMenu(){
+  menu.innerHTML="";
+  EX.forEach((e,i)=>{const b=document.createElement("button");b.textContent=`${i+1}. ${e.t}`;b.onclick=()=>show(i);menu.appendChild(b)});
+  const r=document.createElement("button");r.textContent="0. Retour au menu principal";r.onclick=goHome;menu.appendChild(r);
+  const c=document.getElementById("cnt");if(c)c.textContent=EX.length+" exercices";
+}
+function drawHist(){
+  const h=document.getElementById("hist");if(!h)return;
+  h.innerHTML=HIST.length?`<h3>Historique</h3><ul>${HIST.map(x=>`<li><b>${esc(x.t)}</b> : ${esc(x.in)} → ${esc(x.out)}</li>`).join("")}</ul><button class="ghost" id="clr" style="margin-left:0">Effacer l'historique</button>`:"";
+  const c=document.getElementById("clr");if(c)c.onclick=()=>{HIST.length=0;drawHist()};
+}
+loadCustom();
+
+function show(i){
+  const e=EX[i];
+  [...menu.children].forEach((b,j)=>b.setAttribute("aria-current",j===i));
+  main.innerHTML=`<h2>${esc(e.t)}</h2><p class="hint">${esc(e.h)}</p>
+   <div id="fields">${e.f.map(([id,l])=>`<label for="${id}">${esc(l)}</label><input id="${id}" inputmode="decimal" autocomplete="off">`).join("")}</div>
+   <button class="go" id="go">Calculer</button>${e.c?'<button class="ghost" id="del">Supprimer cet algo</button>':''}<div id="out" aria-live="polite"></div><div id="hist"></div>`;
+  const run=()=>{
+    const vals=e.f.map(([id])=>document.getElementById(id).value);
+    const r=e.run(vals);
+    document.getElementById("out").innerHTML=`<div class="result${r.error?" error":""}">${r.html}</div>`+(r.error?"":`<details><summary>Voir la formule</summary><p><code>${esc(e.form||"")}</code></p></details>`);
+    if(!r.error){const tmp=document.createElement("div");tmp.innerHTML=r.html;const ps=[...tmp.querySelectorAll("p")].map(p=>p.textContent);HIST.unshift({t:e.t,in:vals.join(" ; "),out:ps.slice(1).join(" | ")});if(HIST.length>8)HIST.pop();drawHist();}
+  };
+  document.getElementById("go").onclick=run;
+  main.querySelectorAll("input").forEach(x=>x.addEventListener("keydown",k=>{if(k.key==="Enter")run()}));
+  const d=document.getElementById("del");
+  if(d)d.onclick=()=>{CUSTOM.splice(CUSTOM.indexOf(e.def),1);EX.splice(i,1);saveCustom();renderMenu();show(0);};
+  drawHist();
+  main.querySelector("input").focus();
+}
+const home=document.getElementById("home"),layout=document.querySelector(".layout"),h1=document.querySelector("h1"),sub=document.getElementById("sub"),note=document.getElementById("note"),choices=document.getElementById("choices");
+renderMenu();
+function goHome(){layout.hidden=true;home.hidden=false;choices.hidden=false;note.innerHTML="";h1.textContent="Menu principal";sub.textContent="Bienvenue. Choisissez une série pour commencer.";}
+function openAlgo(){home.hidden=true;layout.hidden=false;h1.textContent="Série Algo 1";sub.textContent="Exercices de calcul. TVA à 18 %, retenue de 5 %, remise de 5 %.";show(0);}
+document.getElementById("c1").onclick=openAlgo;
+document.getElementById("c2").onclick=()=>{note.innerHTML='<div class="result"><p><strong>La Série Algo bis arrive bientôt.</strong></p><p>Les exercices sont en cours de préparation. En attendant, essayez la Série Algo 1.</p></div>'};
+document.getElementById("c0").onclick=()=>{choices.hidden=true;note.innerHTML='<div class="result"><p><strong>Au revoir.</strong> Fin du programme.</p></div><button class="go" id="again">Relancer</button>';document.getElementById("again").onclick=goHome;};
+</script>
+</body>
+</html>
